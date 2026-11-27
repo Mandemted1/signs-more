@@ -1,377 +1,463 @@
-import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowDownRight, ArrowUpRight, X } from 'lucide-react';
+import React, { useRef, useState } from "react";
+import {
+  AnimatePresence,
+  motion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "framer-motion";
 
-const projects = [
-  // ROW 1: Wide Left (7 cols) + Compact Right (5 cols)
+const FEATURED_ROWS = [
   {
-    id: 'melcom-mini',
-    row: 1,
-    span: 'md:col-span-7',
-    aspect: 'aspect-[4/3]',
-    align: 'self-start',
-    title: 'Illuminated 3D Fascia Signage',
-    client: 'Melcom Mini',
-    industry: 'Retail & Supermarkets',
-    category: 'Signage',
-    image: '/images/work-melcom.jpg',
-    fallback: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1400&q=80',
+    id: "row-1",
+    gridClass: "lg:grid-cols-[1.12fr_0.88fr]",
+    items: [
+      {
+        id: "melcom-mini",
+        title: "Illuminated 3D Fascia Signage",
+        client: "Melcom Mini",
+        industry: "Retail & Supermarkets",
+        category: "SIGNAGE",
+        filterKey: "Signage",
+        image: "/images/work-melcom.jpg",
+        aspectClass: "aspect-[4/4.25]",
+        summary:
+          "High-visibility illuminated 3D channel lettering and backlit pin-drop emblem engineered for crisp daytime legibility and bright nighttime presence.",
+      },
+      {
+        id: "delvano-showroom",
+        title: "3D Acrylic & Brushed Metal Wall Branding",
+        client: "Delvano / Samsung / LG",
+        industry: "Consumer Electronics Showroom",
+        category: "INTERIORS",
+        filterKey: "Interiors",
+        image: "/images/work-delvano.jpg",
+        aspectClass: "aspect-[4/3]",
+        summary:
+          "Warm timber acoustic feature wall paired with precision-cut 3D brushed metallic and illuminated brand emblems for an executive electronics showroom.",
+      },
+    ],
   },
   {
-    id: 'delvano-wall',
-    row: 1,
-    span: 'md:col-span-5 md:pl-8 lg:pl-12',
-    aspect: 'aspect-[4/3.6]',
-    align: 'self-start',
-    title: '3D Acrylic & Brushed Metal Wall Branding',
-    client: 'Delvano / Samsung / LG',
-    industry: 'Consumer Electronics Showroom',
-    category: 'Interiors',
-    image: '/images/work-delvano.jpg',
-    fallback: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80',
-  },
-
-  // ROW 2: Compact Left (5 cols) + Wide Right (7 cols)
-  {
-    id: 'washrooms-wayfinding',
-    row: 2,
-    span: 'md:col-span-5 md:pr-8 lg:pr-12',
-    aspect: 'aspect-[4/3.6]',
-    align: 'self-start',
-    title: 'Suspended LED Wayfinding Signage',
-    client: 'Commercial Complex',
-    industry: 'Hospitality & Public Spaces',
-    category: 'Signage',
-    image: '/images/work-washrooms.jpg',
-    fallback: 'https://images.unsplash.com/photo-1582653291997-079a1c04e5a1?auto=format&fit=crop&w=1200&q=80',
-  },
-  {
-    id: 'pizza-inn-fleet',
-    row: 2,
-    span: 'md:col-span-7',
-    aspect: 'aspect-[4/3]',
-    align: 'self-start',
-    showTopPillBar: true,
-    pillProgress: 'w-1/2',
-    title: 'Full Commercial Box-Truck Vinyl Wrap',
-    client: 'Pizza Inn Ghana',
-    industry: 'Quick Service Restaurant (QSR)',
-    category: 'Signage',
-    image: '/images/work-pizzainn.jpg',
-    fallback: 'https://images.unsplash.com/photo-1519003722824-194d4455a60c?auto=format&fit=crop&w=1400&q=80',
-  },
-
-  // ROW 3: Wide Left (7 cols) + Compact Right (5 cols) + Bottom "View more" Pill
-  {
-    id: 'corporate-office',
-    row: 3,
-    span: 'md:col-span-7',
-    aspect: 'aspect-[4/3]',
-    align: 'self-start',
-    title: 'Bespoke Acoustic Partitions & Cabinetry',
-    client: 'Corporate Workspace',
-    industry: 'Commercial Office Interiors',
-    category: 'Interiors',
-    image: '/images/work-office.jpg',
-    fallback: 'https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1400&q=80',
+    id: "row-2",
+    gridClass: "lg:grid-cols-[0.76fr_1.24fr]",
+    items: [
+      {
+        id: "wayfinding-washrooms",
+        title: "Wayfinding Signage",
+        client: "Commercial Complex",
+        industry: "Hospitality & Public Spaces",
+        category: "SIGNAGE",
+        filterKey: "Signage",
+        image: "/images/work-washrooms.jpg",
+        aspectClass: "aspect-[4/4.3]",
+        summary:
+          "Ceiling-suspended architectural directional blade signage with high-contrast pictograms for effortless visitor navigation.",
+      },
+      {
+        id: "pizza-inn-fleet",
+        title: "Full Commercial Box-Truck Vinyl Wrap",
+        client: "Pizza Inn Ghana",
+        industry: "Quick Service Restaurant (QSR)",
+        category: "SIGNAGE",
+        filterKey: "Vehicle Branding",
+        image: "/images/work-pizzainn.jpg",
+        aspectClass: "aspect-[16/10.5]",
+        summary:
+          "Weather-resistant full-body commercial fleet vinyl wrap transforming daily delivery routes into high-impact mobile billboards.",
+      },
+    ],
   },
   {
-    id: 'gandour-rush',
-    row: 3,
-    span: 'md:col-span-5 md:pl-8 lg:pl-12',
-    aspect: 'aspect-[4/3.6]',
-    align: 'self-start',
-    showTopPillBar: true,
-    pillProgress: 'w-3/4',
-    showBottomCta: true,
-    title: 'Custom Screen-Printed Corporate Apparel',
-    client: 'Gandour — Rush Collection',
-    industry: 'FMCG & Promotional Branding',
-    category: 'Interiors',
-    image: '/images/work-rush.jpg',
-    fallback: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=1200&q=80',
-  },
-
-  // ROW 4: Equal 3-Column Strip
-  {
-    id: 'bosch-showroom',
-    row: 4,
-    span: 'md:col-span-4',
-    aspect: 'aspect-[4/3.6]',
-    isThreeCol: true,
-    showTopPillBar: true,
-    pillProgress: 'w-2/3',
-    title: 'Modular Showroom Display Plinths',
-    client: 'Bosch Ghana',
-    industry: 'Home Appliances & Retail',
-    category: 'Interiors',
-    image: '/images/work-bosch.jpg',
-    fallback: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1100&q=80',
-  },
-  {
-    id: 'promotional-mugs',
-    row: 4,
-    span: 'md:col-span-4',
-    aspect: 'aspect-[4/3.6]',
-    isThreeCol: true,
-    title: 'Sublimation Branded Ceramic Drinkware',
-    client: 'Seasonal Corporate Gifting',
-    industry: 'Merchandise & Print Production',
-    category: 'Interiors',
-    image: '/images/work-mugs.jpg',
-    fallback: 'https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?auto=format&fit=crop&w=1100&q=80',
-  },
-  {
-    id: 'mahmouds-jewellery',
-    row: 4,
-    span: 'md:col-span-4',
-    aspect: 'aspect-[4/3.6]',
-    isThreeCol: true,
-    title: 'Double-Sided Exterior Pylon & Lightbox',
-    client: "Mahmoud's Jewellery Annex",
-    industry: 'Luxury Retail & Jewellery',
-    category: 'Signage',
-    image: '/images/work-jewellery.jpg',
-    fallback: 'https://images.unsplash.com/photo-1567449303078-57ad995bd329?auto=format&fit=crop&w=1100&q=80',
+    id: "row-3",
+    gridClass: "lg:grid-cols-[1.22fr_0.78fr]",
+    items: [
+      {
+        id: "acoustic-partitions",
+        title: "Bespoke Acoustic Partitions & Cabinetry",
+        client: "Corporate Workspace",
+        industry: "Commercial Office Interiors",
+        category: "INTERIORS",
+        filterKey: "Interiors",
+        image: "/images/work-office.jpg",
+        aspectClass: "aspect-[16/11]",
+        summary:
+          "Custom-fabricated workstation dividers, integrated planter boxes, and timber storage cabinetry tailored for modern commercial offices.",
+      },
+      {
+        id: "mahmouds-jewellery",
+        title: "Double-Sided Exterior Pylon & Lightbox",
+        client: "Mahmoud's Jewellery Annex",
+        industry: "Luxury Retail & Jewellery",
+        category: "SIGNAGE",
+        filterKey: "Signage",
+        image: "/images/work-jewellery.jpg",
+        aspectClass: "aspect-[3/4.1]",
+        summary:
+          "Freestanding double-sided exterior lightbox pylon combining raised 3D lettering with high-resolution illuminated product showcase panels.",
+      },
+    ],
   },
 ];
 
-const categories = ['All', 'Signage', 'Interiors'];
+const EXTRA_ARCHIVE_ITEMS = [
+  {
+    id: "bosch-branding",
+    title: "Authorized Dealer Facade & Brand Identity",
+    client: "Bosch Ghana",
+    industry: "Industrial & Power Tools",
+    category: "SIGNAGE",
+    filterKey: "Signage",
+    image: "/images/work-bosch.jpg",
+    aspectClass: "aspect-[4/3]",
+    summary:
+      "Exterior architectural fascia and showroom branding built to international corporate brand standards.",
+  },
+  {
+    id: "branded-merchandise",
+    title: "Custom Corporate Drinkware & Promotional Print",
+    client: "Corporate Clients",
+    industry: "Branding & Promotional",
+    category: "PRINT & PROMO",
+    filterKey: "Print & Promo",
+    image: "/images/work-mugs.jpg",
+    aspectClass: "aspect-[4/3]",
+    summary:
+      "High-durability branded ceramic mugs, gift sets, and everyday promotional collateral crafted for lasting brand recall.",
+  },
+  {
+    id: "rush-branding",
+    title: "Retail & Commercial Visual Branding",
+    client: "Rush",
+    industry: "Consumer & Retail",
+    category: "SIGNAGE",
+    filterKey: "Signage",
+    image: "/images/work-rush.jpg",
+    aspectClass: "aspect-[4/3]",
+    summary:
+      "Bold retail signage and custom display graphics engineered to capture foot traffic.",
+  },
+];
 
-function WorkCard({ project, onSelect }) {
-  const [imgSrc, setImgSrc] = useState(project.image);
+const FILTER_TABS = [
+  "All",
+  "Signage",
+  "Interiors",
+  "Vehicle Branding",
+  "Print & Promo",
+];
+
+const EASE_EDITORIAL = [0.22, 1, 0.36, 1];
+
+function ScrollProgressPill({ containerRef }) {
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start 85%", "end 30%"],
+  });
+
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 120,
+    damping: 26,
+    restDelta: 0.001,
+  });
+
+  const widthPercent = useTransform(smoothProgress, [0, 1], ["18%", "100%"]);
 
   return (
-    <motion.article
-      layout
-      initial={{ opacity: 0, y: 28 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.96 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-      className={`group flex flex-col ${project.span} ${project.align || ''}`}
-    >
-      {/* Decorative Pill Indicator Bar matching design screenshots */}
-      {project.showTopPillBar && (
-        <div className="mb-8 hidden h-[9px] w-full max-w-[270px] overflow-hidden rounded-full border border-[#F5F5F0]/45 p-[2px] md:block">
-          <motion.div
-            initial={{ scaleX: 0 }}
-            whileInView={{ scaleX: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 1, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            style={{ originX: 0 }}
-            className={`h-full rounded-full bg-[#ECECE6]/85 ${project.pillProgress || 'w-1/2'}`}
-          />
-        </div>
-      )}
-
-      {/* Image Container with Smooth Zoom & Subtle Hover Sheen */}
+    <div className="my-12 flex justify-end md:my-16">
       <div
-        onClick={() => onSelect(project)}
-        className={`relative w-full cursor-pointer overflow-hidden bg-[#1A1914] ${project.aspect}`}
+        aria-hidden="true"
+        className="relative h-[9px] w-48 overflow-hidden rounded-full border border-[#F5F5F0]/45 p-[2px] sm:w-64"
       >
-        <img
-          src={imgSrc}
-          onError={() => setImgSrc(project.fallback)}
-          alt={`${project.title} — ${project.client}`}
-          className="h-full w-full object-cover object-center transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+        <motion.div
+          style={{ width: widthPercent }}
+          className="h-full rounded-full bg-[#F5F5F0]"
         />
-
-        {/* Subtle Dark Gradient & Floating Inspect Icon on Hover */}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#14130F]/55 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-        <div className="pointer-events-none absolute top-4 right-4 flex h-9 w-9 translate-y-2 items-center justify-center rounded-full bg-[#ECECE6]/95 text-[#25241D] opacity-0 shadow-md transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-          <ArrowUpRight className="h-4 w-4" />
-        </div>
       </div>
+    </div>
+  );
+}
 
-      {/* Smooth Under-Image Editorial Caption (Service Title + Client & Industry) */}
-      <div className="mt-3.5 flex items-baseline justify-between gap-4 border-b border-[#F5F5F0]/10 pb-3 transition-colors duration-300 group-hover:border-[#F5F5F0]/30">
-        <div>
-          <h3 className="text-[14.5px] font-medium tracking-[-0.01em] text-[#F5F5F0]/90 transition-colors group-hover:text-white">
-            {project.title}
-          </h3>
-          <p className="mt-0.5 text-[12.5px] text-[#A8A79F]">
-            {project.client} <span className="mx-1.5 text-[#F5F5F0]/25">•</span> {project.industry}
+function ProjectCard({ project, onOpenProject, priority = false }) {
+  return (
+    <motion.article
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.65, ease: EASE_EDITORIAL }}
+      className="group flex flex-col"
+    >
+      <button
+        type="button"
+        onClick={() => onOpenProject(project)}
+        className="block w-full text-left focus:outline-none"
+      >
+        <div
+          className={`relative w-full overflow-hidden bg-[#262419] ${project.aspectClass}`}
+        >
+          <img
+            src={project.image}
+            alt={`${project.title} — ${project.client}`}
+            loading={priority ? "eager" : "lazy"}
+            className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.035]"
+          />
+          <div className="pointer-events-none absolute inset-0 bg-black/0 transition-colors duration-500 group-hover:bg-black/15" />
+          <span className="pointer-events-none absolute bottom-4 right-4 translate-y-2 rounded-full bg-[#1C1A10]/85 px-4 py-1.5 text-xs font-medium tracking-wide text-[#F5F5F0] opacity-0 backdrop-blur-xs transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+            View project ↗
+          </span>
+        </div>
+
+        {/* Editorial Caption & Bottom Hairline */}
+        <div className="mt-4 border-b border-[#F5F5F0]/18 pb-4 transition-colors duration-300 group-hover:border-[#C69749]/60">
+          <div className="flex items-baseline justify-between gap-4">
+            <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-[#F5F5F0] transition-colors group-hover:text-white sm:text-base">
+              {project.title}
+            </h3>
+            <span className="shrink-0 text-[11px] font-medium uppercase tracking-[0.12em] text-[#F5F5F0]/75">
+              {project.category}
+            </span>
+          </div>
+          <p className="mt-1 text-[13px] text-[#F5F5F0]/65 sm:text-sm">
+            {project.client} &bull; {project.industry}
           </p>
         </div>
-
-        <span className="shrink-0 text-[11px] uppercase tracking-widest text-[#9E9D95] transition-colors group-hover:text-[#F5F5F0]">
-          {project.category}
-        </span>
-      </div>
-
-      {/* Bottom Right "View more" Pill under Gandour / Row 3 Right Card */}
-      {project.showBottomCta && (
-        <div className="mt-12 flex justify-center md:mt-16">
-          <motion.a
-            href="#contact"
-            whileHover={{ scale: 1.04 }}
-            whileTap={{ scale: 0.97 }}
-            className="group/btn inline-flex items-center gap-2 rounded-full bg-[#ECECE6] px-6 py-3 text-[13.5px] font-medium text-[#25241D] shadow-sm transition-colors hover:bg-white"
-          >
-            <span>View more</span>
-            <ArrowDownRight className="h-4 w-4 transition-transform duration-300 group-hover/btn:translate-x-0.5 group-hover/btn:translate-y-0.5" />
-          </motion.a>
-        </div>
-      )}
+      </button>
     </motion.article>
   );
 }
 
+function StaggeredRow({ row, rowIndex, onOpenProject }) {
+  const rowRef = useRef(null);
+
+  return (
+    <div ref={rowRef}>
+      <div
+        className={`grid grid-cols-1 items-start gap-10 md:gap-12 lg:gap-16 ${row.gridClass}`}
+      >
+        {row.items.map((project, itemIdx) => (
+          <ProjectCard
+            key={project.id}
+            project={project}
+            onOpenProject={onOpenProject}
+            priority={rowIndex === 0 && itemIdx < 2}
+          />
+        ))}
+      </div>
+
+      {rowIndex < FEATURED_ROWS.length - 1 && (
+        <ScrollProgressPill containerRef={rowRef} />
+      )}
+    </div>
+  );
+}
+
 export default function SelectedWork() {
-  const [activeFilter, setActiveFilter] = useState('All');
+  const [showArchive, setShowArchive] = useState(false);
+  const [activeFilter, setActiveFilter] = useState("All");
   const [selectedProject, setSelectedProject] = useState(null);
 
-  const filteredProjects =
-    activeFilter === 'All'
-      ? projects
-      : projects.filter((p) => p.category === activeFilter);
+  const allProjects = [
+    ...FEATURED_ROWS.flatMap((row) => row.items),
+    ...EXTRA_ARCHIVE_ITEMS,
+  ];
 
-  const asymmetricProjects = filteredProjects.filter((p) => !p.isThreeCol);
-  const threeColProjects = filteredProjects.filter((p) => p.isThreeCol);
+  const filteredProjects =
+    activeFilter === "All"
+      ? allProjects
+      : allProjects.filter((item) => item.filterKey === activeFilter);
+
+  const handleRequestSimilar = (project) => {
+    setSelectedProject(null);
+    window.dispatchEvent(
+      new CustomEvent("sm:select-quote-service", {
+        detail: {
+          category: project.filterKey,
+          item: project.title,
+        },
+      })
+    );
+
+    const quoteEl = document.getElementById("quote");
+    if (quoteEl) {
+      quoteEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+      window.location.hash = "#quote";
+    }
+  };
 
   return (
     <section
       id="work"
-      className="w-full px-6 pt-8 pb-28 sm:px-10 md:px-16 lg:px-24"
+      aria-labelledby="selected-work-heading"
+      className="w-full bg-[#222015] py-20 text-[#F5F5F0] md:py-28"
     >
-      <div className="mx-auto max-w-[1280px]">
-        {/* Header + Interactive Filter Pills */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          className="mb-14 flex flex-col justify-between gap-6 sm:flex-row sm:items-center md:mb-16"
-        >
-          <h2 className="font-sans text-3xl font-medium tracking-[-0.02em] text-[#F5F5F0] sm:text-4xl lg:text-[42px]">
+      <div className="mx-auto w-full max-w-[1720px] px-5 md:px-8 lg:px-10">
+        {/* Top Header Row */}
+        <div className="mb-12 flex flex-wrap items-center justify-between gap-4 md:mb-16">
+          <motion.h2
+            id="selected-work-heading"
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.6, ease: EASE_EDITORIAL }}
+            className="text-4xl font-semibold leading-tight tracking-[-0.025em] text-[#F5F5F0] sm:text-5xl md:text-[56px]"
+          >
             Selected work
-          </h2>
+          </motion.h2>
 
-          <div className="flex flex-wrap items-center gap-3">
-            {categories.map((category) => {
-              const isActive = activeFilter === category;
-              return (
-                <button
-                  key={category}
-                  type="button"
-                  onClick={() => setActiveFilter(category)}
-                  className={`relative cursor-pointer rounded-full px-6 py-2.5 text-[13.5px] font-medium transition-colors duration-300 ${
-                    isActive
-                      ? 'text-[#25241D]'
-                      : 'border border-[#F5F5F0]/45 text-[#E6E5DF] hover:border-[#F5F5F0]'
-                  }`}
-                >
-                  {isActive && (
-                    <motion.span
-                      layoutId="workFilterPill"
-                      transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                      className="absolute inset-0 rounded-full bg-[#ECECE6]"
-                    />
-                  )}
-                  <span className="relative z-10">{category}</span>
-                </button>
-              );
-            })}
-          </div>
-        </motion.div>
+          <button
+            type="button"
+            onClick={() => {
+              setShowArchive((prev) => !prev);
+              setActiveFilter("All");
+            }}
+            aria-expanded={showArchive}
+            className="group inline-flex items-center gap-2 rounded-full border border-[#F5F5F0]/45 px-6 py-2.5 text-sm font-normal text-[#F5F5F0] transition-all duration-300 hover:border-[#F5F5F0] hover:bg-[#F5F5F0] hover:text-[#1C1A10]"
+          >
+            <span>{showArchive ? "Featured view" : "View all"}</span>
+            <span
+              aria-hidden="true"
+              className={`inline-block transition-transform duration-300 ${
+                showArchive
+                  ? "rotate-180"
+                  : "group-hover:translate-x-0.5 group-hover:translate-y-0.5"
+              }`}
+            >
+              ↘
+            </span>
+          </button>
+        </div>
 
-        {/* Rows 1–3: Alternating Asymmetric Editorial Grid */}
-        <motion.div
-          layout
-          className="grid grid-cols-1 gap-y-16 md:grid-cols-12 md:gap-x-8 md:gap-y-24 lg:gap-x-12"
-        >
-          <AnimatePresence mode="popLayout">
-            {asymmetricProjects.map((project) => (
-              <WorkCard
-                key={project.id}
-                project={project}
-                onSelect={setSelectedProject}
+        {/* Category Filter Strip when "View all" is toggled */}
+        <AnimatePresence initial={false}>
+          {showArchive && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.35, ease: EASE_EDITORIAL }}
+              className="overflow-hidden"
+            >
+              <div className="mb-10 flex flex-wrap items-center gap-2.5 border-b border-[#F5F5F0]/15 pb-6">
+                {FILTER_TABS.map((tab) => {
+                  const isActive = activeFilter === tab;
+                  return (
+                    <button
+                      key={tab}
+                      type="button"
+                      onClick={() => setActiveFilter(tab)}
+                      className={`rounded-full px-5 py-2 text-xs font-medium tracking-wide transition-all duration-200 sm:text-sm ${
+                        isActive
+                          ? "bg-[#C69749] text-[#18160D]"
+                          : "border border-[#F5F5F0]/25 text-[#F5F5F0]/80 hover:border-[#F5F5F0]/60 hover:text-white"
+                      }`}
+                    >
+                      {tab}
+                    </button>
+                  );
+                })}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Either Asymmetric Editorial Stagger (Default) or Filtered Archive Grid */}
+        {!showArchive ? (
+          <div>
+            {FEATURED_ROWS.map((row, rowIndex) => (
+              <StaggeredRow
+                key={row.id}
+                row={row}
+                rowIndex={rowIndex}
+                onOpenProject={setSelectedProject}
               />
             ))}
-          </AnimatePresence>
-        </motion.div>
-
-        {/* Row 4: 3-Column Showcase Strip */}
-        {threeColProjects.length > 0 && (
-          <motion.div
-            layout
-            className="mt-20 grid grid-cols-1 gap-10 sm:grid-cols-2 md:mt-28 md:grid-cols-12 md:gap-7"
-          >
-            <AnimatePresence mode="popLayout">
-              {threeColProjects.map((project, idx) => (
-                <div
-                  key={project.id}
-                  className={`md:col-span-4 ${idx > 0 ? 'md:pt-[41px]' : ''}`}
-                >
-                  <WorkCard
-                    project={{ ...project, span: 'w-full' }}
-                    onSelect={setSelectedProject}
-                  />
-                </div>
-              ))}
-            </AnimatePresence>
-          </motion.div>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-3 lg:gap-12">
+            {filteredProjects.map((project) => (
+              <ProjectCard
+                key={project.id}
+                project={project}
+                onOpenProject={setSelectedProject}
+              />
+            ))}
+          </div>
         )}
       </div>
 
-      {/* Smooth Lightbox Preview Modal when clicking any project image */}
+      {/* Project Detail Quick-View Modal */}
       <AnimatePresence>
         {selectedProject && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setSelectedProject(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#14130F]/85 p-4 backdrop-blur-md sm:p-8"
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={selectedProject.title}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 md:p-10"
           >
             <motion.div
-              initial={{ scale: 0.94, opacity: 0, y: 16 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.95, opacity: 0, y: 12 }}
-              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-              onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-3xl overflow-hidden border border-[#F5F5F0]/15 bg-[#1E1D17] shadow-2xl"
-            >
-              <button
-                type="button"
-                onClick={() => setSelectedProject(null)}
-                aria-label="Close preview"
-                className="absolute top-4 right-4 z-10 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-[#25241D]/80 text-[#F5F5F0] backdrop-blur-md transition-colors hover:bg-[#ECECE6] hover:text-[#25241D]"
-              >
-                <X className="h-5 w-5" />
-              </button>
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setSelectedProject(null)}
+              className="fixed inset-0 bg-black/75 backdrop-blur-xs"
+            />
 
-              <div className="max-h-[70vh] w-full overflow-hidden bg-[#14130F]">
+            <motion.div
+              initial={{ opacity: 0, y: 20, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 12, scale: 0.98 }}
+              transition={{ duration: 0.35, ease: EASE_EDITORIAL }}
+              className="relative z-10 grid w-full max-w-4xl grid-cols-1 overflow-hidden rounded-2xl border border-[#F5F5F0]/15 bg-[#1C1A10] text-[#F5F5F0] shadow-2xl md:grid-cols-[1.2fr_1fr]"
+            >
+              <div className="max-h-[65vh] bg-[#14130C]">
                 <img
                   src={selectedProject.image}
-                  onError={(e) => {
-                    e.currentTarget.src = selectedProject.fallback;
-                  }}
                   alt={selectedProject.title}
-                  className="h-full max-h-[70vh] w-full object-contain"
+                  className="h-full w-full object-cover"
                 />
               </div>
 
-              <div className="flex flex-col justify-between gap-3 px-6 py-5 sm:flex-row sm:items-center">
+              <div className="flex flex-col justify-between p-6 sm:p-8">
                 <div>
-                  <span className="text-[11px] uppercase tracking-widest text-[#A8A79F]">
-                    {selectedProject.category} · {selectedProject.industry}
-                  </span>
-                  <h3 className="mt-1 text-lg font-medium text-[#F5F5F0]">
-                    {selectedProject.title} — {selectedProject.client}
+                  <div className="flex items-center justify-between gap-4">
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#C69749]">
+                      {selectedProject.category}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedProject(null)}
+                      aria-label="Close project preview"
+                      className="flex h-8 w-8 items-center justify-center rounded-full border border-[#F5F5F0]/25 text-sm text-[#F5F5F0]/80 transition-colors hover:border-white hover:text-white"
+                    >
+                      ✕
+                    </button>
+                  </div>
+
+                  <h3 className="mt-4 text-2xl font-semibold leading-snug text-white">
+                    {selectedProject.title}
                   </h3>
+                  <p className="mt-1.5 text-sm text-[#F5F5F0]/70">
+                    {selectedProject.client} &bull; {selectedProject.industry}
+                  </p>
+
+                  <p className="mt-5 text-sm leading-relaxed text-[#E7E4DA]/85">
+                    {selectedProject.summary}
+                  </p>
                 </div>
-                <a
-                  href="#contact"
-                  onClick={() => setSelectedProject(null)}
-                  className="inline-flex items-center justify-center rounded-full bg-[#ECECE6] px-5 py-2.5 text-xs font-medium text-[#25241D] transition-colors hover:bg-white"
-                >
-                  Request Similar Project
-                </a>
+
+                <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-[#F5F5F0]/12 pt-5">
+                  <button
+                    type="button"
+                    onClick={() => handleRequestSimilar(selectedProject)}
+                    className="inline-flex items-center justify-center rounded-full bg-[#C69749] px-6 py-3 text-sm font-medium text-[#18160D] transition-colors hover:bg-[#d4a556]"
+                  >
+                    Request similar project
+                  </button>
+                </div>
               </div>
             </motion.div>
-          </motion.div>
+          </div>
         )}
       </AnimatePresence>
     </section>

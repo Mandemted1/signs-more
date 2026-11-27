@@ -1,201 +1,278 @@
-import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, Menu, X, ArrowUpRight } from 'lucide-react';
+import React, { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 
-const expertiseItems = [
-  { title: '3D & Illuminated Signage', desc: 'Acrylic, LED channel letters & pylons', href: '#expertise-signage' },
-  { title: 'Large Format Printing', desc: 'Billboards, banners & wall murals', href: '#expertise-printing' },
-  { title: 'Vehicle & Fleet Branding', desc: 'Full vinyl wraps & commercial decals', href: '#expertise-fleet' },
-  { title: 'Interior & Wayfinding', desc: 'Corporate office & retail environments', href: '#expertise-wayfinding' },
+const PRIMARY_LINKS = [
+  { label: "Home", href: "#" },
+  { label: "Selected Work", href: "#work" },
+  { label: "Signage & Lighting", href: "#work" },
+  { label: "Branding & Print", href: "#work" },
+  { label: "Fit-Out & Joinery", href: "#work" },
+  { label: "Interior Design", href: "#work" },
 ];
 
+const SECONDARY_LINKS = [
+  { label: "About Us", href: "#about" },
+  { label: "FAQ", href: "#faq" },
+  { label: "Get a Quote", href: "#quote" },
+];
+
+const SOCIAL_LINKS = [
+  { label: "Instagram", href: "https://instagram.com" },
+  { label: "LinkedIn", href: "https://linkedin.com" },
+  { label: "Facebook", href: "https://facebook.com" },
+  { label: "WhatsApp", href: "https://wa.me/233240000000" },
+];
+
+const EASE_EDITORIAL = [0.22, 1, 0.36, 1];
+
 export default function Navbar() {
-  const [activeNav, setActiveNav] = useState('Home');
-  const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setScrolled(window.scrollY > 48);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [menuOpen]);
 
   return (
-    <motion.header
-      initial={{ y: -20, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-      className="sticky top-0 z-50 w-full bg-[#25241D]/90 backdrop-blur-md"
-    >
-      <div className="mx-auto flex max-w-[1440px] items-center justify-between px-6 py-5 md:px-12 lg:px-16">
-        {/* Top-Left Brand Logo Mark + Name */}
-        <a
-          href="#"
-          onClick={() => setActiveNav('Home')}
-          className="group flex items-center gap-3 text-[#F5F5F0] transition-opacity hover:opacity-100"
-        >
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#ECECE6] p-1 shadow-sm transition-transform duration-300 group-hover:scale-105">
-            <img
-              src="/images/sm-logo.jpg"
-              alt="Signs & More SM logo"
-              className="h-full w-full object-contain"
-            />
-          </span>
-        </a>
-        {/* Desktop Navigation */}
-        <nav className="hidden md:flex items-center gap-7 lg:gap-9">
-          {/* Active Pill Link: Home */}
+    <>
+      <motion.header
+        initial={{ y: -12, opacity: 1 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.55, ease: EASE_EDITORIAL }}
+        className={`fixed inset-x-0 top-0 z-40 transition-all duration-500 ${
+          scrolled
+            ? "bg-[#161513]/88 py-4 shadow-lg shadow-black/15 backdrop-blur-md"
+            : "bg-transparent py-6 md:py-7"
+        }`}
+      >
+        <div className="mx-auto flex max-w-[1720px] items-center justify-between px-5 md:px-8 lg:px-10">
+          {/* Top-Left SM Logo Mark Only */}
           <a
             href="#"
-            onClick={() => setActiveNav('Home')}
-            className={`rounded-full px-6 py-2 text-[14px] font-normal tracking-wide transition-all duration-300 ${
-              activeNav === 'Home'
-                ? 'border border-[#F5F5F0]/55 text-[#F5F5F0]'
-                : 'border border-transparent text-[#D6D5CE] hover:text-[#F5F5F0]'
-            }`}
+            aria-label="Signs & More Home"
+            className="group inline-flex items-center focus:outline-none"
           >
-            Home
+            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#ECECE6] p-1 shadow-sm transition-transform duration-300 group-hover:scale-105">
+              <img
+                src="/images/sm-logo.jpg"
+                alt="Signs & More SM logo"
+                className="h-full w-full object-contain"
+              />
+            </span>
           </a>
 
-          {/* About Us */}
-          <a
-            href="#about"
-            onClick={() => setActiveNav('About Us')}
-            className={`text-[14px] font-normal tracking-wide transition-colors duration-200 ${
-              activeNav === 'About Us' ? 'text-[#F5F5F0]' : 'text-[#D6D5CE] hover:text-[#F5F5F0]'
-            }`}
-          >
-            About Us
-          </a>
+          {/* Top-Right Phone, Quote Link & Menu Pill */}
+          <div className="flex items-center gap-5 sm:gap-7">
+            <a
+              href="tel:+233240000000"
+              className="hidden text-[14px] font-normal tracking-wide text-[#F5F5F0]/90 transition-colors duration-200 hover:text-white md:inline-block"
+            >
+              +233 24 000 0000
+            </a>
 
-          {/* Expertise Dropdown */}
-          <div
-            className="relative"
-            onMouseEnter={() => setDropdownOpen(true)}
-            onMouseLeave={() => setDropdownOpen(false)}
-          >
+            <a
+              href="#quote"
+              className="hidden text-[14px] font-normal tracking-wide text-[#F5F5F0]/90 transition-colors duration-200 hover:text-white sm:inline-block"
+            >
+              Get a quote
+            </a>
+
             <button
               type="button"
-              onClick={() => setDropdownOpen((prev) => !prev)}
-              className="flex items-center gap-1.5 py-2 text-[14px] font-normal tracking-wide text-[#D6D5CE] transition-colors hover:text-[#F5F5F0]"
+              onClick={() => setMenuOpen(true)}
+              aria-expanded={menuOpen}
+              aria-controls="site-navigation-drawer"
+              className="inline-flex items-center justify-center rounded-full border border-[#F5F5F0]/55 bg-black/15 px-6 py-2 text-[14px] font-normal tracking-wide text-[#F5F5F0] backdrop-blur-xs transition-all duration-300 hover:border-white hover:bg-white hover:text-[#161513]"
             >
-              <span>Expertise</span>
-              <ChevronDown
-                className={`h-3.5 w-3.5 transition-transform duration-300 ${
-                  dropdownOpen ? 'rotate-180 text-[#F5F5F0]' : ''
-                }`}
-              />
+              Menu
             </button>
-
-            <AnimatePresence>
-              {dropdownOpen && (
-                <motion.div
-                  initial={{ opacity: 0, y: 10, scale: 0.98 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 8, scale: 0.98 }}
-                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                  className="absolute right-0 mt-1 w-72 origin-top-right rounded-2xl border border-[#F5F5F0]/15 bg-[#1D1C16]/95 p-2 shadow-2xl backdrop-blur-xl"
-                >
-                  {expertiseItems.map((item) => (
-                    <a
-                      key={item.title}
-                      href={item.href}
-                      onClick={() => {
-                        setActiveNav('Expertise');
-                        setDropdownOpen(false);
-                      }}
-                      className="group flex items-start justify-between rounded-xl p-3 transition-colors hover:bg-[#F5F5F0]/10"
-                    >
-                      <div>
-                        <p className="text-[13.5px] font-medium text-[#F5F5F0]">{item.title}</p>
-                        <p className="mt-0.5 text-[12px] text-[#A8A79F]">{item.desc}</p>
-                      </div>
-                      <ArrowUpRight className="h-4 w-4 text-[#A8A79F] opacity-0 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
-                    </a>
-                  ))}
-                </motion.div>
-              )}
-            </AnimatePresence>
           </div>
+        </div>
+      </motion.header>
 
-          {/* Work */}
-          <a
-            href="#work"
-            onClick={() => setActiveNav('Work')}
-            className={`text-[14px] font-normal tracking-wide transition-colors duration-200 ${
-              activeNav === 'Work' ? 'text-[#F5F5F0]' : 'text-[#D6D5CE] hover:text-[#F5F5F0]'
-            }`}
-          >
-            Work
-          </a>
-
-          {/* Contact Solid Pill Button */}
-          <motion.a
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.97 }}
-            href="#contact"
-            className="ml-1 rounded-full bg-[#ECECE6] px-7 py-2.5 text-[14px] font-medium text-[#25241D] shadow-sm transition-colors hover:bg-white"
-          >
-            Contact
-          </motion.a>
-        </nav>
-
-        {/* Mobile Hamburger Button */}
-        <button
-          type="button"
-          onClick={() => setMobileMenuOpen((prev) => !prev)}
-          aria-label="Toggle Menu"
-          className="flex h-10 w-10 items-center justify-center rounded-full border border-[#F5F5F0]/25 text-[#F5F5F0] md:hidden"
-        >
-          {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
-      </div>
-
-      {/* Mobile Drawer */}
+      {/* Strakk-Inspired Split-Screen Editorial Menu Drawer */}
       <AnimatePresence>
-        {mobileMenuOpen && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden border-b border-[#F5F5F0]/10 bg-[#1E1D17] px-6 md:hidden"
+        {menuOpen && (
+          <div
+            id="site-navigation-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Site menu"
+            className="fixed inset-0 z-50 flex justify-end"
           >
-            <div className="flex flex-col gap-4 py-6">
-              <a
-                href="#about"
-                onClick={() => setMobileMenuOpen(false)}
-                className="text-lg text-[#D6D5CE]"
-              >
-                About Us
-              </a>
-              <div className="border-y border-[#F5F5F0]/10 py-3">
-                <p className="mb-2 text-xs uppercase tracking-widest text-[#9E9D95]">Expertise</p>
-                <div className="flex flex-col gap-2.5 pl-2">
-                  {expertiseItems.map((item) => (
-                    <a
-                      key={item.title}
-                      href={item.href}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="text-sm text-[#E5E4DE]"
-                    >
-                      {item.title}
-                    </a>
-                  ))}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.4, ease: EASE_EDITORIAL }}
+              onClick={() => setMenuOpen(false)}
+              className="fixed inset-0 bg-black/55 backdrop-blur-[2px]"
+            />
+
+            <motion.aside
+              initial={{ x: "100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "100%" }}
+              transition={{ duration: 0.55, ease: EASE_EDITORIAL }}
+              className="relative z-10 flex h-full w-full flex-col justify-between overflow-y-auto bg-[#F5F0E6] px-7 py-7 text-[#1A1917] shadow-2xl sm:px-12 sm:py-9 md:w-[58%] lg:w-[52%] lg:max-w-[740px] lg:px-16"
+            >
+              <div className="flex items-center justify-between md:justify-end">
+                <a
+                  href="#"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#1A1917] p-1 md:hidden"
+                >
+                  <img
+                    src="/images/sm-logo.jpg"
+                    alt="Signs & More"
+                    className="h-full w-full object-contain"
+                  />
+                </a>
+
+                <div className="flex items-center gap-5">
+                  <a
+                    href="#quote"
+                    onClick={() => setMenuOpen(false)}
+                    className="inline-flex items-center justify-center rounded-full bg-[#1A1917] px-6 py-2.5 text-[13px] font-medium tracking-wide text-[#F5F0E6] transition-transform duration-300 hover:scale-[1.03] hover:bg-[#2E2C28]"
+                  >
+                    Get a quote
+                  </a>
+
+                  <button
+                    type="button"
+                    onClick={() => setMenuOpen(false)}
+                    className="group inline-flex items-center gap-2 py-1 text-[14px] font-normal text-[#1A1917]/85 transition-colors hover:text-[#1A1917]"
+                  >
+                    <span>Close</span>
+                    <span className="inline-block text-lg leading-none transition-transform duration-300 group-hover:rotate-90">
+                      ✕
+                    </span>
+                  </button>
                 </div>
               </div>
-              <a
-                href="#work"
-                onClick={() => setMobileMenuOpen(false)}
-                className="text-lg text-[#D6D5CE]"
+
+              <div className="my-10 grid grid-cols-1 gap-10 sm:grid-cols-[1.35fr_0.85fr] sm:gap-8">
+                <nav aria-label="Primary sections">
+                  <ul className="space-y-2.5 sm:space-y-3">
+                    {PRIMARY_LINKS.map((item, idx) => (
+                      <motion.li
+                        key={item.label}
+                        initial={{ opacity: 0, y: 16 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{
+                          duration: 0.45,
+                          delay: 0.1 + idx * 0.045,
+                          ease: EASE_EDITORIAL,
+                        }}
+                      >
+                        <a
+                          href={item.href}
+                          onClick={() => setMenuOpen(false)}
+                          className="group inline-flex items-center gap-3 font-serif text-3xl font-normal leading-tight tracking-tight text-[#1A1917] transition-all duration-300 hover:translate-x-2 hover:text-[#1A1917]/65 sm:text-[38px]"
+                        >
+                          <span>{item.label}</span>
+                        </a>
+                      </motion.li>
+                    ))}
+                  </ul>
+                </nav>
+
+                <nav aria-label="Company links" className="sm:pt-2">
+                  <ul className="space-y-2.5">
+                    {SECONDARY_LINKS.map((item, idx) => (
+                      <motion.li
+                        key={item.label}
+                        initial={{ opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{
+                          duration: 0.4,
+                          delay: 0.18 + idx * 0.05,
+                          ease: EASE_EDITORIAL,
+                        }}
+                      >
+                        <a
+                          href={item.href}
+                          onClick={() => setMenuOpen(false)}
+                          className="inline-block text-[15px] font-normal text-[#1A1917]/80 transition-all duration-200 hover:translate-x-1 hover:text-[#1A1917]"
+                        >
+                          {item.label}
+                        </a>
+                      </motion.li>
+                    ))}
+                  </ul>
+                </nav>
+              </div>
+
+              <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45, delay: 0.3, ease: EASE_EDITORIAL }}
+                className="grid grid-cols-1 gap-8 border-t border-[#1A1917]/12 pt-7 text-[13px] leading-relaxed text-[#1A1917]/80 sm:grid-cols-[1.35fr_0.85fr]"
               >
-                Work
-              </a>
-              <a
-                href="#contact"
-                onClick={() => setMobileMenuOpen(false)}
-                className="mt-2 inline-flex w-full items-center justify-center rounded-full bg-[#ECECE6] py-3 text-center text-sm font-medium text-[#25241D]"
-              >
-                Contact Us
-              </a>
-            </div>
-          </motion.div>
+                <div>
+                  <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#1A1917]/45">
+                    Workshop &amp; Studio
+                  </p>
+                  <p>Spintex Road, Accra</p>
+                  <p>Greater Accra, Ghana</p>
+                  <div className="mt-2 flex flex-col gap-0.5">
+                    <a
+                      href="tel:+233240000000"
+                      className="w-fit underline decoration-[#1A1917]/30 underline-offset-4 transition-colors hover:text-[#1A1917] hover:decoration-[#1A1917]"
+                    >
+                      +233 24 000 0000
+                    </a>
+                    <a
+                      href="mailto:hello@signsandmore.com"
+                      className="w-fit underline decoration-[#1A1917]/30 underline-offset-4 transition-colors hover:text-[#1A1917] hover:decoration-[#1A1917]"
+                    >
+                      hello@signsandmore.com
+                    </a>
+                  </div>
+                </div>
+
+                <div>
+                  <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#1A1917]/45">
+                    Socials
+                  </p>
+                  <ul className="space-y-1">
+                    {SOCIAL_LINKS.map((social) => (
+                      <li key={social.label}>
+                        <a
+                          href={social.href}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="transition-colors hover:text-[#1A1917]"
+                        >
+                          {social.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </motion.div>
+            </motion.aside>
+          </div>
         )}
       </AnimatePresence>
-    </motion.header>
+    </>
   );
 }

@@ -1,116 +1,130 @@
-import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Plus } from 'lucide-react';
+import React, { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 
-const faqs = [
+const FAQ_ITEMS = [
   {
-    id: 'turnaround',
-    question: 'How long does a sign take?',
+    id: "sign-cost",
+    question: "How much does a sign cost?",
     answer:
-      'Timelines depend on complexity and scale. Standard printed signage or interior decals can turn around in just a few business days, while custom 3D illuminated fascias, pylons, or full fleet wraps typically take 1 to 3 weeks from design approval.',
+      "It depends on size, materials and lighting. Send us the details and we reply with a clear priced quote. Visiting your site first means no surprises.",
   },
   {
-    id: 'permits',
-    question: 'Do you handle permits?',
+    id: "turnaround-time",
+    question: "How long does it take?",
     answer:
-      'We guide you through local municipal and outdoor advertising requirements in Accra and across Ghana, and we can supply structural drawings, elevations, and site specifications needed for permit approvals.',
+      "Printing and simple signs take a few days. Illuminated 3D letters and large fascias usually take two to three weeks, depending on size and approvals.",
   },
   {
-    id: 'brand-guidelines',
-    question: 'Can you match our brand guidelines?',
+    id: "permits-approvals",
+    question: "Do you handle permits and approvals?",
     answer:
-      'Yes. We work directly from your brand book, Pantone/CMYK/HEX color specs, typography, and logo vectors—or test physical material samples and lighting swatches so your signage stays faithful across every location.',
+      "Yes. We prepare the drawings and help with the approvals your assembly requires before installation.",
   },
   {
-    id: 'outside-accra',
-    question: 'Do you work outside Accra?',
+    id: "brand-guidelines",
+    question: "Can you match our brand guidelines?",
     answer:
-      'Yes. While our workshop and showroom serve Accra, we manufacture, ship, and coordinate installation projects across Kumasi, Takoradi, Tema, and other regions nationwide.',
+      "Send your logo files and colours. We proof every item against them before production starts.",
+  },
+  {
+    id: "small-orders",
+    question: "Do you take small orders?",
+    answer:
+      "Yes. We take one-off items like a neon sign or a single banner as well as larger projects such as a full fleet or a full branch fit-out.",
+  },
+  {
+    id: "outside-accra",
+    question: "Do you work outside Accra?",
+    answer:
+      "Yes. Our crews install across Ghana, and travel is quoted with each project.",
   },
 ];
 
-export default function FaqSection() {
-  const [openId, setOpenId] = useState(null);
+const EASE_EDITORIAL = [0.22, 1, 0.36, 1];
 
-  const toggleItem = (id) => {
-    setOpenId((prev) => (prev === id ? null : id));
+export default function FaqSection() {
+  const [openIndex, setOpenIndex] = useState(null);
+
+  const handleToggle = (index) => {
+    setOpenIndex((prev) => (prev === index ? null : index));
   };
 
   return (
     <section
       id="faq"
-      className="w-full px-6 pt-12 pb-28 sm:px-10 md:px-16 md:pt-16 md:pb-36 lg:px-24"
+      aria-labelledby="faq-heading"
+      className="w-full bg-[#222015] py-20 text-[#F5F5F0] md:py-28"
     >
-      <div className="mx-auto max-w-[1280px]">
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-12">
-          {/* Left Column: Section Title */}
+      <div className="mx-auto w-full max-w-[1720px] px-5 md:px-8 lg:px-10">
+        <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+          {/* Left Column Heading */}
           <motion.div
-            initial={{ opacity: 0, y: 22 }}
+            initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-5"
+            transition={{ duration: 0.6, ease: EASE_EDITORIAL }}
           >
-            <h2 className="font-sans text-4xl font-semibold leading-[1.1] tracking-[-0.03em] text-[#F5F5F0] sm:text-5xl lg:text-[52px]">
+            <h2
+              id="faq-heading"
+              className="text-4xl font-semibold leading-[1.1] tracking-[-0.025em] text-[#F5F5F0] sm:text-5xl md:text-[54px]"
+            >
               Common questions
             </h2>
           </motion.div>
 
-          {/* Right Column: Minimalist Accordion List */}
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.8, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-7"
-          >
-            <div className="border-t border-[#F5F5F0]/20">
-              {faqs.map((faq) => {
-                const isOpen = openId === faq.id;
-                return (
-                  <div
-                    key={faq.id}
-                    className="border-b border-[#F5F5F0]/20 transition-colors duration-300 hover:border-[#F5F5F0]/40"
+          {/* Right Column Accordion */}
+          <div className="w-full border-t border-[#C69749]/25">
+            {FAQ_ITEMS.map((item, index) => {
+              const isOpen = openIndex === index;
+
+              return (
+                <div
+                  key={item.id}
+                  className="border-b border-[#C69749]/25 transition-colors duration-300"
+                >
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-controls={`faq-panel-${item.id}`}
+                    onClick={() => handleToggle(index)}
+                    className="group flex w-full items-center justify-between gap-6 py-6 text-left transition-colors duration-300 hover:bg-white/[0.015] md:py-7"
                   >
-                    <button
-                      type="button"
-                      onClick={() => toggleItem(faq.id)}
-                      aria-expanded={isOpen}
-                      className="flex w-full cursor-pointer items-center justify-between gap-6 py-7 text-left transition-colors"
+                    <span className="text-lg font-medium tracking-[-0.01em] text-[#F5F5F0] transition-transform duration-300 group-hover:translate-x-1 sm:text-xl md:text-[22px]">
+                      {item.question}
+                    </span>
+
+                    <span
+                      aria-hidden="true"
+                      className={`flex h-6 w-6 shrink-0 items-center justify-center text-xl font-light text-[#C69749] transition-transform duration-300 ${
+                        isOpen
+                          ? "rotate-45 text-[#E5B55B]"
+                          : "rotate-0 group-hover:scale-110"
+                      }`}
                     >
-                      <span className="text-[17px] font-medium tracking-[-0.01em] text-[#F5F5F0] sm:text-[18.5px]">
-                        {faq.question}
-                      </span>
+                      +
+                    </span>
+                  </button>
 
-                      <motion.span
-                        animate={{ rotate: isOpen ? 45 : 0 }}
-                        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                        className="flex h-7 w-7 shrink-0 items-center justify-center text-[#F5F5F0]/90"
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        id={`faq-panel-${item.id}`}
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.38, ease: EASE_EDITORIAL }}
+                        className="overflow-hidden"
                       >
-                        <Plus className="h-4 w-4 stroke-[1.75]" />
-                      </motion.span>
-                    </button>
-
-                    <AnimatePresence initial={false}>
-                      {isOpen && (
-                        <motion.div
-                          initial={{ height: 0, opacity: 0 }}
-                          animate={{ height: 'auto', opacity: 1 }}
-                          exit={{ height: 0, opacity: 0 }}
-                          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                          className="overflow-hidden"
-                        >
-                          <p className="max-w-[600px] pb-7 pr-8 text-[14.5px] leading-[1.65] text-[#C4C3BC] sm:text-[15.5px]">
-                            {faq.answer}
-                          </p>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
-                );
-              })}
-            </div>
-          </motion.div>
+                        <p className="pb-6 pr-10 text-sm leading-relaxed text-[#E7E4DA]/80 sm:text-base md:pb-7">
+                          {item.answer}
+                        </p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>

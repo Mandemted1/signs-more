@@ -1,114 +1,127 @@
-import { motion } from 'framer-motion';
+import React, { useState } from "react";
+import { motion } from "framer-motion";
 
-const MAP_LOCATION_QUERY =
-  'Signs & More Ghana Limited, Behind DBS Industries, Spintex Rd, Accra';
+const EASE_EDITORIAL = [0.22, 1, 0.36, 1];
+const WORKSHOP_ADDRESS =
+  "Signs & More Ghana Limited, Behind DBS Industries, Spintex Rd, Accra";
+const GOOGLE_MAPS_EMBED_URL = `https://maps.google.com/maps?q=${encodeURIComponent(
+  WORKSHOP_ADDRESS
+)}&t=m&z=16&ie=UTF8&iwloc=&output=embed`;
 
 export default function Footer() {
-  const mapEmbedUrl = `https://www.google.com/maps?q=${encodeURIComponent(
-    MAP_LOCATION_QUERY
-  )}&t=&z=16&ie=UTF8&iwloc=&output=embed`;
-
-  const externalMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-    MAP_LOCATION_QUERY
-  )}`;
+  const [mapExpanded, setMapExpanded] = useState(false);
 
   return (
-    <footer className="w-full px-6 pt-16 pb-10 sm:px-10 md:px-16 md:pt-24 lg:px-24">
-      <div className="mx-auto max-w-[1280px]">
-        {/* Top Row: Bold Display Headline + Interactive Location Map */}
-        <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-12">
+    <footer
+      id="contact"
+      aria-labelledby="footer-heading"
+      className="w-full border-t border-[#F5F5F0]/12 bg-[#222015] text-[#F5F5F0]"
+    >
+      <div className="mx-auto w-full max-w-[1720px] px-5 pt-20 pb-14 md:px-8 md:pt-28 lg:px-10">
+        {/* Top Split: Editorial Statement + Google Maps Card */}
+        <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-[1fr_1.02fr] lg:gap-16">
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
+            initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-6"
+            transition={{ duration: 0.6, ease: EASE_EDITORIAL }}
           >
-            <h2 className="font-sans text-4xl font-semibold leading-[1.06] tracking-[-0.03em] text-[#F5F5F0] sm:text-5xl lg:text-[62px]">
-              Let&apos;s build
-              <br />
-              something
-              <br />
-              people notice.
+            <h2
+              id="footer-heading"
+              className="max-w-lg text-4xl font-semibold leading-[1.08] tracking-[-0.025em] text-[#F5F5F0] sm:text-5xl md:text-[54px]"
+            >
+              Let’s build something people notice.
             </h2>
           </motion.div>
 
+          {/* Right Google Maps Card */}
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
+            initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.85, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-6"
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: 0.65, delay: 0.08, ease: EASE_EDITORIAL }}
+            className="relative w-full max-w-xl justify-self-start overflow-hidden rounded-sm border border-[#F5F5F0]/15 bg-[#191810] lg:justify-self-end"
           >
-            <div className="relative aspect-[16/10.5] w-full overflow-hidden border border-[#F5F5F0]/15 bg-[#1A1914] shadow-xl">
+            <div className="relative aspect-[16/10] w-full">
               <iframe
-                title={`Map showing ${MAP_LOCATION_QUERY}`}
-                src={mapEmbedUrl}
+                title={`Google Maps location for ${WORKSHOP_ADDRESS}`}
+                src={GOOGLE_MAPS_EMBED_URL}
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
-                className="h-full w-full border-0 grayscale contrast-[1.02] invert-[0.82] hue-rotate-180 brightness-[0.95]"
+                className="h-full w-full border-0"
               />
 
-              {/* Subtle link pill to open full Google Maps */}
-              <a
-                href={externalMapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="absolute right-3 bottom-3 rounded-full border border-[#F5F5F0]/25 bg-[#25241D]/90 px-3.5 py-1.5 text-[11.5px] font-medium text-[#F5F5F0] backdrop-blur-md transition-colors hover:bg-[#ECECE6] hover:text-[#25241D]"
-              >
-                Open in Google Maps
-              </a>
+              <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-white/10" />
+
+              <div className="absolute bottom-3.5 right-3.5 z-10 flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setMapExpanded((prev) => !prev)}
+                  className="rounded-full border border-white/25 bg-[#18160D]/90 px-3.5 py-1.5 text-xs font-medium text-[#F5F5F0] shadow-md backdrop-blur-xs transition-colors hover:border-[#D9A754] hover:text-white"
+                >
+                  {mapExpanded ? "Hide directions" : "Directions"}
+                </button>
+              </div>
             </div>
+
+            {mapExpanded && (
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#F5F5F0]/12 bg-[#1A180E] px-4 py-3 text-xs text-[#E7E4DA]/80">
+                <span>{WORKSHOP_ADDRESS}</span>
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                    WORKSHOP_ADDRESS
+                  )}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-medium text-[#D9A754] underline underline-offset-4 hover:text-[#e6b96c]"
+                >
+                  Open in Google Maps ↗
+                </a>
+              </div>
+            )}
           </motion.div>
         </div>
 
-        {/* Middle Contact Details Row */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.75, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-16 grid grid-cols-1 gap-8 sm:grid-cols-3 md:mt-20"
-        >
+        {/* Contact Details Row */}
+        <div className="mt-16 grid grid-cols-1 gap-8 sm:grid-cols-3 md:mt-20 md:gap-12">
           <div>
-            <p className="text-[13px] font-semibold tracking-tight text-[#F5F5F0]">
-              Visit
-            </p>
-            <p className="mt-2 max-w-[260px] text-[14px] leading-relaxed text-[#C4C3BC]">
-              Behind DBS Industries, Spintex Rd, Accra, Ghana
+            <p className="text-sm font-semibold text-[#F5F5F0]">Visit</p>
+            <p className="mt-2.5 text-sm text-[#E7E4DA]/75">
+              {WORKSHOP_ADDRESS}
             </p>
           </div>
 
           <div>
-            <p className="text-[13px] font-semibold tracking-tight text-[#F5F5F0]">
+            <p className="text-sm font-semibold text-[#F5F5F0]">
               Call or WhatsApp
             </p>
             <a
-              href="tel:+233502022239"
-              className="mt-2 inline-block text-[14px] text-[#C4C3BC] transition-colors hover:text-[#F5F5F0]"
+              href="tel:+233240000000"
+              className="mt-2.5 inline-block text-sm text-[#E7E4DA]/75 transition-colors hover:text-white"
             >
-              +233 50 202 2239
+              +233 24 000 0000
             </a>
           </div>
 
           <div>
-            <p className="text-[13px] font-semibold tracking-tight text-[#F5F5F0]">
-              Email
-            </p>
+            <p className="text-sm font-semibold text-[#F5F5F0]">Email</p>
             <a
               href="mailto:hello@signsandmoreghana.com"
-              className="mt-2 inline-block text-[14px] text-[#C4C3BC] transition-colors hover:text-[#F5F5F0]"
+              className="mt-2.5 inline-block text-sm text-[#E7E4DA]/75 transition-colors hover:text-white"
             >
               hello@signsandmoreghana.com
             </a>
           </div>
-        </motion.div>
+        </div>
+      </div>
 
-        {/* Bottom Divider & Copyright Bar */}
-        <div className="mt-12 border-t border-[#F5F5F0]/15 pt-6">
-          <p className="text-[12.5px] font-normal text-[#A8A79F]">
-            &copy; {new Date().getFullYear()} Signs &amp; More Ghana Limited. All rights
-            reserved.
+      {/* Bottom Disclaimer / Preview Strip */}
+      <div className="border-t border-[#F5F5F0]/15">
+        <div className="mx-auto w-full max-w-[1720px] px-5 py-6 md:px-8 lg:px-10">
+          <p className="text-xs leading-relaxed text-[#E7E4DA]/65 sm:text-[13px]">
+            Presentation preview. Client names, locations, years and contact
+            details are sample content and will be replaced with verified
+            information.
           </p>
         </div>
       </div>

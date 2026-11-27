@@ -1,217 +1,256 @@
-import { useState } from 'react';
-import { motion } from 'framer-motion';
+import React, { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 
-const serviceOptions = ['Signage and branding', 'Interior fit-out'];
+const WHATSAPP_NUMBER = "233240000000";
+const SERVICE_MODES = ["Signage and branding", "Interior fit-out"];
+const EASE_EDITORIAL = [0.22, 1, 0.36, 1];
 
 export default function QuoteSection() {
-  const [selectedService, setSelectedService] = useState('Signage and branding');
+  const [selectedService, setSelectedService] = useState("Signage and branding");
   const [formData, setFormData] = useState({
-    name: '',
-    phone: '',
-    location: '',
-    dimensions: '',
-    notes: '',
+    name: "",
+    phone: "",
+    location: "",
+    dimensions: "",
+    notes: "",
   });
+  const [highlightedNote, setHighlightedNote] = useState(false);
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+  // Sync when a user clicks a capability tag in ServicesAccordion or a project in SelectedWork
+  useEffect(() => {
+    const handleServiceSelect = (event) => {
+      const detail = event?.detail;
+      if (!detail) return;
+
+      const combined = `${detail.category || ""} ${detail.item || ""}`.toLowerCase();
+      const isInterior =
+        combined.includes("interior") ||
+        combined.includes("fit-out") ||
+        combined.includes("fit out") ||
+        combined.includes("joinery") ||
+        combined.includes("reception desk") ||
+        combined.includes("shop display") ||
+        combined.includes("partition") ||
+        combined.includes("cabinetry");
+
+      setSelectedService(isInterior ? "Interior fit-out" : "Signage and branding");
+
+      if (detail.item) {
+        setFormData((prev) => {
+          const alreadyIncluded = prev.notes
+            .toLowerCase()
+            .includes(String(detail.item).toLowerCase());
+          if (alreadyIncluded) return prev;
+          const nextNotes = prev.notes
+            ? `${detail.item} — ${prev.notes}`
+            : `${detail.item}`;
+          return { ...prev, notes: nextNotes };
+        });
+        setHighlightedNote(true);
+        window.setTimeout(() => setHighlightedNote(false), 1600);
+      }
+    };
+
+    window.addEventListener("sm:select-quote-service", handleServiceSelect);
+    return () => {
+      window.removeEventListener("sm:select-quote-service", handleServiceSelect);
+    };
+  }, []);
+
+  const handleChange = (field) => (e) => {
+    setFormData((prev) => ({ ...prev, [field]: e.target.value }));
   };
 
-  const handleWhatsAppSubmit = (e) => {
+  const handleSendWhatsApp = (e) => {
     e.preventDefault();
 
-    const messageLines = [
-      `Hello Signs & More! I'd like to request a quote / site visit.`,
-      ``,
-      `*Service:* ${selectedService}`,
-      formData.name ? `*Name:* ${formData.name}` : null,
-      formData.phone ? `*Phone:* ${formData.phone}` : null,
-      formData.location ? `*Project Location:* ${formData.location}` : null,
-      formData.dimensions ? `*Sizes / Dimensions:* ${formData.dimensions}` : null,
-      formData.notes ? `*Details:* ${formData.notes}` : null,
-    ]
-      .filter(Boolean)
-      .join('\n');
+    const lines = [
+      "Hello Signs & More team, I would like a quote:",
+      `• Service: ${selectedService}`,
+      formData.name.trim() ? `• Name: ${formData.name.trim()}` : null,
+      formData.phone.trim() ? `• Phone: ${formData.phone.trim()}` : null,
+      formData.location.trim()
+        ? `• Project location: ${formData.location.trim()}`
+        : null,
+      formData.dimensions.trim()
+        ? `• Sizes or dimensions: ${formData.dimensions.trim()}`
+        : null,
+      formData.notes.trim() ? `• Details: ${formData.notes.trim()}` : null,
+    ].filter(Boolean);
 
-    const encodedMessage = encodeURIComponent(messageLines);
-    window.open(`https://wa.me/233502022239?text=${encodedMessage}`, '_blank', 'noopener,noreferrer');
+    const encodedMessage = encodeURIComponent(lines.join("\n"));
+    const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodedMessage}`;
+    window.open(whatsappUrl, "_blank", "noopener,noreferrer");
   };
 
   return (
     <section
-      id="contact"
-      className="w-full px-6 py-24 sm:px-10 md:px-16 md:py-32 lg:px-24 lg:py-36"
+      id="quote"
+      aria-labelledby="quote-heading"
+      className="w-full border-t border-[#F5F5F0]/12 bg-[#222015] py-20 text-[#F5F5F0] md:py-28"
     >
-      <div className="mx-auto max-w-[1280px]">
-        <div className="grid grid-cols-1 gap-16 lg:grid-cols-12 lg:gap-12">
-          {/* Left Column: Bold Headline & WhatsApp Instructions */}
+      <div className="mx-auto w-full max-w-[1720px] px-5 md:px-8 lg:px-10">
+        <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-[0.92fr_1.08fr] lg:gap-20">
+          {/* Left Column: Headline & Sales Desk Instructions */}
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
+            initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-5"
+            transition={{ duration: 0.6, ease: EASE_EDITORIAL }}
+            className="max-w-md"
           >
-            <h2 className="font-sans text-4xl font-semibold leading-[1.08] tracking-[-0.03em] text-[#F5F5F0] sm:text-5xl lg:text-[54px]">
-              Tell us what you
-              <br />
-              need built.
+            <h2
+              id="quote-heading"
+              className="text-4xl font-semibold leading-[1.08] tracking-[-0.025em] text-[#F5F5F0] sm:text-5xl md:text-[54px]"
+            >
+              Tell us what you need built.
             </h2>
 
-            <p className="mt-6 max-w-[400px] text-[15px] font-normal leading-[1.6] text-[#D6D5CE]/90 sm:text-[16px]">
-              Choose a service, add the location and size, and send it to our sales
-              desk on WhatsApp. Attach artwork or floor plans in the chat. We reply
-              with a site visit date or a priced quote.
+            <p className="mt-6 text-sm leading-relaxed text-[#E7E4DA]/75 sm:text-base">
+              Choose a service, add the location and size, and send it to our
+              sales desk on WhatsApp. Attach artwork or floor plans in the chat.
+              We reply with a site visit date or a priced quote.
             </p>
           </motion.div>
 
-          {/* Right Column: Service Toggle Pills & Minimalist Underline Form */}
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
+          {/* Right Column: Service Pill Toggles + Underlined Quote Form */}
+          <motion.form
+            initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.8, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-6 lg:col-start-7"
+            transition={{ duration: 0.65, delay: 0.08, ease: EASE_EDITORIAL }}
+            onSubmit={handleSendWhatsApp}
+            className="w-full max-w-2xl"
           >
-            <form onSubmit={handleWhatsAppSubmit}>
-              {/* Two Service Selector Pills */}
-              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4">
-                {serviceOptions.map((service) => {
-                  const isActive = selectedService === service;
-                  return (
-                    <button
-                      key={service}
-                      type="button"
-                      onClick={() => setSelectedService(service)}
-                      className={`relative cursor-pointer rounded-full px-6 py-3.5 text-center text-[13.5px] font-medium transition-colors duration-300 ${
-                        isActive
-                          ? 'text-[#25241D]'
-                          : 'border border-[#F5F5F0]/45 text-[#E6E5DF] hover:border-[#F5F5F0]'
-                      }`}
-                    >
-                      {isActive && (
-                        <motion.span
-                          layoutId="quoteServicePill"
-                          transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                          className="absolute inset-0 rounded-full bg-[#ECECE6]"
-                        />
-                      )}
-                      <span className="relative z-10">{service}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Row 1: Your name & Phone number */}
-              <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-6">
-                <div className="group">
-                  <label
-                    htmlFor="quote-name"
-                    className="block text-[12px] font-normal text-[#D6D5CE]/80 transition-colors group-focus-within:text-[#F5F5F0]"
+            {/* Service Type Pills */}
+            <div
+              role="group"
+              aria-label="Select service type"
+              className="flex flex-wrap gap-3.5"
+            >
+              {SERVICE_MODES.map((mode) => {
+                const isActive = selectedService === mode;
+                return (
+                  <button
+                    key={mode}
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={() => setSelectedService(mode)}
+                    className={`rounded-full px-7 py-2.5 text-sm font-medium transition-all duration-300 ${
+                      isActive
+                        ? "bg-[#D9A754] text-[#18160D] shadow-sm"
+                        : "border border-[#F5F5F0]/45 bg-transparent text-[#F5F5F0] hover:border-[#D9A754] hover:text-white"
+                    }`}
                   >
-                    Your name
-                  </label>
-                  <input
-                    id="quote-name"
-                    name="name"
-                    type="text"
-                    required
-                    value={formData.name}
-                    onChange={handleChange}
-                    className="mt-3 w-full border-b border-[#F5F5F0]/35 bg-transparent pb-2.5 text-[15px] text-[#F5F5F0] outline-none transition-colors duration-300 focus:border-[#F5F5F0]"
-                  />
-                </div>
+                    {mode}
+                  </button>
+                );
+              })}
+            </div>
 
-                <div className="group">
-                  <label
-                    htmlFor="quote-phone"
-                    className="block text-[12px] font-normal text-[#D6D5CE]/80 transition-colors group-focus-within:text-[#F5F5F0]"
-                  >
-                    Phone number
-                  </label>
-                 <input
-                    id="quote-phone"
-                    name="phone"
-                    type="tel"
-                    inputMode="tel"
-                    autoComplete="tel"
-                    required
-                    value={formData.phone}
-                    onChange={handleChange}
-                    className="mt-3 w-full border-b border-[#F5F5F0]/35 bg-transparent pb-2.5 text-[16px] text-[#F5F5F0] outline-none transition-colors duration-300 focus:border-[#F5F5F0] sm:text-[15px]"
-                  />
-                </div>
-              </div>
-
-              {/* Row 2: Project location & Sizes or dimensions */}
-              <div className="mt-9 grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-6">
-                <div className="group">
-                  <label
-                    htmlFor="quote-location"
-                    className="block text-[12px] font-normal text-[#D6D5CE]/80 transition-colors group-focus-within:text-[#F5F5F0]"
-                  >
-                    Project location
-                  </label>
-                  <input
-                    id="quote-location"
-                    name="location"
-                    type="text"
-                    value={formData.location}
-                    onChange={handleChange}
-                    className="mt-3 w-full border-b border-[#F5F5F0]/35 bg-transparent pb-2.5 text-[15px] text-[#F5F5F0] outline-none transition-colors duration-300 focus:border-[#F5F5F0]"
-                  />
-                </div>
-
-                <div className="group">
-                  <label
-                    htmlFor="quote-dimensions"
-                    className="block text-[12px] font-normal text-[#D6D5CE]/80 transition-colors group-focus-within:text-[#F5F5F0]"
-                  >
-                    Sizes or dimensions
-                  </label>
-                  <input
-                    id="quote-dimensions"
-                    name="dimensions"
-                    type="text"
-                    value={formData.dimensions}
-                    onChange={handleChange}
-                    className="mt-3 w-full border-b border-[#F5F5F0]/35 bg-transparent pb-2.5 text-[15px] text-[#F5F5F0] outline-none transition-colors duration-300 focus:border-[#F5F5F0]"
-                  />
-                </div>
-              </div>
-
-              {/* Row 3: Full-width Anything we should know */}
-              <div className="group mt-9">
+            {/* 2x2 Underlined Inputs */}
+            <div className="mt-10 grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2">
+              <div>
                 <label
-                  htmlFor="quote-notes"
-                  className="block text-[12px] font-normal text-[#D6D5CE]/80 transition-colors group-focus-within:text-[#F5F5F0]"
+                  htmlFor="quote-name"
+                  className="block text-xs font-medium text-[#F5F5F0]/80"
                 >
-                  Anything we should know
+                  Your name
                 </label>
                 <input
-                  id="quote-notes"
-                  name="notes"
+                  id="quote-name"
                   type="text"
-                  value={formData.notes}
-                  onChange={handleChange}
-                  className="mt-3 w-full border-b border-[#F5F5F0]/35 bg-transparent pb-2.5 text-[15px] text-[#F5F5F0] outline-none transition-colors duration-300 focus:border-[#F5F5F0]"
+                  value={formData.name}
+                  onChange={handleChange("name")}
+                  placeholder=""
+                  className="mt-2.5 w-full border-b border-[#F5F5F0]/28 bg-transparent pb-2.5 text-sm text-white placeholder-[#F5F5F0]/35 transition-colors focus:border-[#D9A754] focus:outline-none"
                 />
               </div>
 
-             {/* Sharp Rectangular Off-White "Send on whatsapp" Button */}
-              <div className="mt-10">
-                <motion.button
-                  whileHover={{ scale: 1.02, backgroundColor: '#FFFFFF' }}
-                  whileTap={{ scale: 0.98 }}
-                  type="submit"
-                  className="w-full cursor-pointer bg-[#ECECE6] px-8 py-4 text-[14px] font-medium text-[#25241D] shadow-sm transition-colors sm:w-auto sm:text-[13.5px]"
+              <div>
+                <label
+                  htmlFor="quote-phone"
+                  className="block text-xs font-medium text-[#F5F5F0]/80"
                 >
-                  Send on whatsapp
-                </motion.button>
+                  Phone number
+                </label>
+                <input
+                  id="quote-phone"
+                  type="tel"
+                  value={formData.phone}
+                  onChange={handleChange("phone")}
+                  placeholder=""
+                  className="mt-2.5 w-full border-b border-[#F5F5F0]/28 bg-transparent pb-2.5 text-sm text-white placeholder-[#F5F5F0]/35 transition-colors focus:border-[#D9A754] focus:outline-none"
+                />
               </div>
-            </form>
-          </motion.div>
+
+              <div>
+                <label
+                  htmlFor="quote-location"
+                  className="block text-xs font-medium text-[#F5F5F0]/80"
+                >
+                  Project location
+                </label>
+                <input
+                  id="quote-location"
+                  type="text"
+                  value={formData.location}
+                  onChange={handleChange("location")}
+                  placeholder=""
+                  className="mt-2.5 w-full border-b border-[#F5F5F0]/28 bg-transparent pb-2.5 text-sm text-white placeholder-[#F5F5F0]/35 transition-colors focus:border-[#D9A754] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="quote-dimensions"
+                  className="block text-xs font-medium text-[#F5F5F0]/80"
+                >
+                  Sizes or dimensions
+                </label>
+                <input
+                  id="quote-dimensions"
+                  type="text"
+                  value={formData.dimensions}
+                  onChange={handleChange("dimensions")}
+                  placeholder=""
+                  className="mt-2.5 w-full border-b border-[#F5F5F0]/28 bg-transparent pb-2.5 text-sm text-white placeholder-[#F5F5F0]/35 transition-colors focus:border-[#D9A754] focus:outline-none"
+                />
+              </div>
+            </div>
+
+            {/* Full-Width Notes Field */}
+            <div className="mt-8">
+              <label
+                htmlFor="quote-notes"
+                className="block text-xs font-medium text-[#F5F5F0]/80"
+              >
+                Anything we should know
+              </label>
+              <input
+                id="quote-notes"
+                type="text"
+                value={formData.notes}
+                onChange={handleChange("notes")}
+                placeholder=""
+                className={`mt-2.5 w-full border-b bg-transparent pb-2.5 text-sm text-white placeholder-[#F5F5F0]/35 transition-colors focus:border-[#D9A754] focus:outline-none ${
+                  highlightedNote
+                    ? "border-[#D9A754]"
+                    : "border-[#F5F5F0]/28"
+                }`}
+              />
+            </div>
+
+            {/* Submit Button */}
+            <div className="mt-8">
+              <button
+                type="submit"
+                className="inline-flex items-center justify-center rounded-[4px] bg-[#D9A754] px-6 py-3 text-xs font-semibold tracking-wide text-[#18160D] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#e3b464] active:translate-y-0 sm:text-sm"
+              >
+                Send on whatsapp
+              </button>
+            </div>
+          </motion.form>
         </div>
       </div>
     </section>

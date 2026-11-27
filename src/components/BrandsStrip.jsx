@@ -1,140 +1,128 @@
-import { motion } from 'framer-motion';
+import React, { useState } from "react";
+import { motion } from "framer-motion";
 
-const brands = [
+const BRAND_LOGOS = [
   {
-    id: 'compughana',
-    name: 'CompuGhana',
+    id: "compughana",
+    name: "CompuGhana",
     render: () => (
-      <div className="flex items-center gap-2.5 select-none">
-        <span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-current text-xs font-extrabold tracking-tighter">
-          CG
+      <span className="inline-flex items-center gap-2.5 text-[#F5F5F0] select-none">
+        <span className="flex h-9 w-9 items-center justify-center rounded-full border-[2.5px] border-[#F5F5F0] font-serif text-lg font-bold leading-none">
+          G
         </span>
-        <div className="leading-none">
-          <div className="text-[15px] font-bold tracking-wider sm:text-[17px]">
-            COMPUGHANA
-          </div>
-          <div className="mt-0.5 text-[6.5px] tracking-[0.18em] text-[#C4C3BC]/80 uppercase">
-            Passion for Technology
-          </div>
-        </div>
-      </div>
+        <span className="flex flex-col leading-none">
+          <span className="text-lg font-extrabold tracking-[0.06em] sm:text-xl">
+            COMPU<span className="font-semibold">GHANA</span>
+          </span>
+          <span className="mt-1 text-[8px] font-medium uppercase tracking-[0.14em] text-[#F5F5F0]/75">
+            PASSION FOR TECHNOLOGY
+          </span>
+        </span>
+      </span>
     ),
   },
   {
-    id: 'fairway',
-    name: 'Fairway',
+    id: "fairway",
+    name: "Fairway",
     render: () => (
-      <span className="font-sans text-[21px] font-extrabold tracking-tight lowercase sm:text-[24px]">
+      <span className="inline-flex items-baseline font-sans text-2xl font-black lowercase tracking-[-0.04em] text-[#F5F5F0] select-none sm:text-[26px]">
         fairway
       </span>
     ),
   },
   {
-    id: 'melcom',
-    name: 'Melcom',
+    id: "melcom",
+    name: "Melcom",
     render: () => (
-      <div className="flex items-center gap-2 select-none">
-        <span className="relative flex h-6 w-6 items-center justify-center rounded-full border-[3.5px] border-current">
-          <span className="h-2 w-2 rounded-full bg-current" />
+      <span className="inline-flex items-center gap-2 text-[#F5F5F0] select-none">
+        <span className="relative flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#F5F5F0]">
+          <span className="h-2.5 w-2.5 rounded-full bg-[#F5F5F0]" />
         </span>
-        <span className="text-[17px] font-extrabold tracking-[0.06em] uppercase sm:text-[19px]">
+        <span className="text-xl font-black uppercase tracking-[0.06em] sm:text-2xl">
           MELCOM
         </span>
-      </div>
-    ),
-  },
-  {
-    id: 'kfc',
-    name: 'KFC',
-    render: () => (
-      <span className="font-sans text-[22px] font-black italic tracking-tighter uppercase sm:text-[25px]">
-        KFC
       </span>
     ),
   },
   {
-    id: 'nasco',
-    name: 'NASCO Electronics',
+    id: "kfc",
+    name: "KFC",
     render: () => (
-      <div className="flex flex-col items-end leading-none select-none">
-        <div className="flex items-center gap-1.5">
-          <span className="grid grid-cols-2 gap-[2px]">
-            <span className="h-1.5 w-1.5 bg-current" />
-            <span className="h-1.5 w-1.5 bg-current/60" />
-            <span className="h-1.5 w-1.5 bg-current/60" />
-            <span className="h-1.5 w-1.5 bg-current" />
-          </span>
-          <span className="text-[17px] font-extrabold tracking-[0.12em] uppercase sm:text-[19px]">
+      <span className="inline-flex items-center font-serif text-2xl font-black italic tracking-[-0.03em] text-[#F5F5F0] select-none sm:text-[28px]">
+        KFC<sup className="ml-0.5 text-[10px] not-italic font-semibold">®</sup>
+      </span>
+    ),
+  },
+  {
+    id: "nasco",
+    name: "Nasco Electronics",
+    render: () => (
+      <span className="inline-flex items-center gap-2 text-[#F5F5F0] select-none">
+        <span className="grid h-7 w-7 grid-cols-2 gap-0.5 rounded-[3px] border border-[#F5F5F0]/75 p-1">
+          <span className="rounded-[1px] bg-[#F5F5F0]" />
+          <span className="rounded-[1px] bg-[#F5F5F0]/60" />
+          <span className="rounded-[1px] bg-[#F5F5F0]/60" />
+          <span className="rounded-[1px] bg-[#F5F5F0]" />
+        </span>
+        <span className="flex flex-col leading-none">
+          <span className="text-lg font-extrabold tracking-[0.14em] sm:text-xl">
             NASCO
           </span>
-        </div>
-        <span className="mt-0.5 text-[7.5px] tracking-[0.16em] text-[#C4C3BC]/80 lowercase">
-          electronics
+          <span className="mt-1 text-right text-[9px] font-normal tracking-wide text-[#F5F5F0]/75">
+            electronics
+          </span>
         </span>
-      </div>
+      </span>
     ),
   },
 ];
 
 export default function BrandsStrip() {
+  const [isPaused, setIsPaused] = useState(false);
+
+  const renderTrackItems = (copyKey) =>
+    BRAND_LOGOS.map((brand) => (
+      <div
+        key={`${copyKey}-${brand.id}`}
+        className="flex shrink-0 items-center"
+      >
+        <div
+          aria-label={brand.name}
+          className="px-8 opacity-90 transition-opacity duration-300 hover:opacity-100 sm:px-12 md:px-14"
+        >
+          {brand.render()}
+        </div>
+        <span
+          aria-hidden="true"
+          className="h-2 w-2 shrink-0 rounded-full bg-[#F5F5F0]/85"
+        />
+      </div>
+    ));
+
   return (
     <section
-      aria-label="Brands we have worked with"
-      className="w-full px-6 pt-6 pb-20 sm:px-10 md:px-16 lg:px-24"
+      aria-label="Trusted brands"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      className="w-full overflow-hidden border-y border-[#F5F5F0]/65 bg-[#222015] py-8 md:py-10"
     >
-      <div className="mx-auto max-w-[1280px]">
-        {/* Crisp Full-Width Top Divider Line */}
+      <div className="relative flex w-full overflow-hidden">
         <motion.div
-          initial={{ scaleX: 0, opacity: 0 }}
-          whileInView={{ scaleX: 1, opacity: 1 }}
-          viewport={{ once: true, amount: 0.5 }}
-          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-          style={{ originX: 0 }}
-          className="h-[1px] w-full bg-[#F5F5F0]/55"
-        />
-
-        {/* Smooth Editorial Intro Label */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.5 }}
-          transition={{ duration: 0.65, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-8 flex flex-col items-center justify-between gap-2 text-center sm:flex-row sm:text-left"
+          className="flex w-max shrink-0 items-center will-change-transform"
+          animate={isPaused ? undefined : { x: ["0%", "-50%"] }}
+          transition={{
+            repeat: Infinity,
+            repeatType: "loop",
+            duration: 28,
+            ease: "linear",
+          }}
         >
-          <p className="text-[12.5px] font-medium uppercase tracking-[0.2em] text-[#C4C3BC]">
-            Trusted by leading brands across Ghana
-          </p>
-          <span className="text-[12.5px] text-[#9E9D95]">
-            Retail · Hospitality · Consumer Electronics
-          </span>
-        </motion.div>
-
-        {/* Logo Row with Centered Dot Separators */}
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.75, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-8 sm:justify-between md:mt-12"
-        >
-          {brands.map((brand, index) => (
-            <div key={brand.id} className="contents">
-              <motion.div
-                whileHover={{ y: -2, opacity: 1 }}
-                className="text-[#F5F5F0]/85 transition-opacity duration-300 hover:text-white"
-                title={brand.name}
-              >
-                {brand.render()}
-              </motion.div>
-
-              {index < brands.length - 1 && (
-                <span
-                  aria-hidden="true"
-                  className="hidden h-1.5 w-1.5 rounded-full bg-[#F5F5F0]/75 lg:inline-block"
-                />
-              )}
-            </div>
-          ))}
+          <div className="flex shrink-0 items-center">
+            {renderTrackItems("track-a")}
+          </div>
+          <div className="flex shrink-0 items-center" aria-hidden="true">
+            {renderTrackItems("track-b")}
+          </div>
         </motion.div>
       </div>
     </section>
