@@ -77,7 +77,7 @@ export default function ProcessSection() {
     restDelta: 0.001,
   });
 
-  // Continuously drives the vertical pill thumb as the user scrolls
+  // Continuously drives the vertical pill thumb as the user scrolls on mobile & desktop
   const thumbTop = useTransform(smoothProgress, [0, 1], ["0%", "75%"]);
 
   // Updates active step smoothly based on scroll position
@@ -119,20 +119,20 @@ export default function ProcessSection() {
       ref={sectionRef}
       id="process"
       aria-labelledby="process-heading"
-      className="relative w-full bg-[#222015] text-[#F5F5F0] lg:h-[320vh]"
+      className="relative h-[320vh] w-full bg-[#222015] text-[#F5F5F0]"
     >
-      {/* Sticky Viewport Frame on Desktop for Smooth Scroll-Driven Step Transitions */}
-      <div className="flex min-h-screen w-full items-center py-20 lg:sticky lg:top-0 lg:h-screen lg:py-0">
+      {/* Sticky Viewport Frame on Mobile & Desktop for Smooth Step-by-Step Scroll */}
+      <div className="sticky top-0 flex h-dvh min-h-[620px] w-full items-center overflow-hidden pt-16 pb-6 lg:py-0">
         <div className="mx-auto w-full max-w-[1720px] px-5 md:px-8 lg:px-10">
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
-            {/* Left Column: Continuous Scroll Pill Gauge + Editorial Content */}
-            <div className="flex items-center gap-8 sm:gap-12 md:gap-16">
+          <div className="grid grid-cols-1 items-center gap-6 sm:gap-8 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
+            {/* Left / Top Column: Continuous Scroll Pill Gauge + Editorial Content */}
+            <div className="flex items-center gap-5 sm:gap-10 md:gap-14">
               {/* Vertical Pill Progress Track */}
               <div
                 role="tablist"
                 aria-label="Service process steps"
                 aria-orientation="vertical"
-                className="relative flex h-44 w-[10px] shrink-0 flex-col justify-between rounded-full border border-[#F5F5F0]/55 p-[2px]"
+                className="relative flex h-36 w-[10px] shrink-0 flex-col justify-between rounded-full border border-[#F5F5F0]/55 p-[2px] sm:h-44"
               >
                 {/* Smooth Scroll-Linked Pill Thumb */}
                 <motion.div
@@ -156,27 +156,27 @@ export default function ProcessSection() {
 
               {/* Step Copy & Controls */}
               <div className="max-w-lg">
-                <span className="inline-flex items-center rounded-full border border-[#F5F5F0]/45 px-5 py-2 text-xs font-normal tracking-wide text-[#F5F5F0]/90 sm:text-[13px]">
+                <span className="inline-flex items-center rounded-full border border-[#F5F5F0]/45 px-4 py-1.5 text-[11px] font-normal tracking-wide text-[#F5F5F0]/90 sm:px-5 sm:py-2 sm:text-[13px]">
                   How our expert service works
                 </span>
 
-                <div className="mt-8 min-h-[168px]">
+                <div className="mt-4 min-h-[128px] sm:mt-8 sm:min-h-[168px]">
                   <AnimatePresence mode="wait" initial={false}>
                     <motion.div
                       key={currentStep.id}
-                      initial={{ opacity: 0, y: 18 }}
+                      initial={{ opacity: 0, y: 16 }}
                       animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -16 }}
+                      exit={{ opacity: 0, y: -14 }}
                       transition={{ duration: 0.45, ease: EASE_EDITORIAL }}
                     >
                       <h2
                         id="process-heading"
-                        className="text-3xl font-normal tracking-[-0.02em] text-[#F5F5F0] sm:text-4xl md:text-[40px]"
+                        className="text-2xl font-normal tracking-[-0.02em] text-[#F5F5F0] sm:text-4xl md:text-[40px]"
                       >
                         {currentStep.title}
                       </h2>
 
-                      <p className="mt-5 text-base leading-relaxed text-[#F5F5F0]/85 sm:text-[17px]">
+                      <p className="mt-2.5 text-sm leading-relaxed text-[#F5F5F0]/85 sm:mt-5 sm:text-[17px]">
                         {currentStep.description}
                       </p>
 
@@ -187,7 +187,7 @@ export default function ProcessSection() {
                             animate={{ opacity: 1, height: "auto" }}
                             exit={{ opacity: 0, height: 0 }}
                             transition={{ duration: 0.35, ease: EASE_EDITORIAL }}
-                            className="mt-3 overflow-hidden text-sm leading-relaxed text-[#E7E4DA]/70 sm:text-[15px]"
+                            className="mt-2 overflow-hidden text-xs leading-relaxed text-[#E7E4DA]/70 sm:mt-3 sm:text-[15px]"
                           >
                             {currentStep.detail}
                           </motion.p>
@@ -198,14 +198,14 @@ export default function ProcessSection() {
                 </div>
 
                 {/* Step Indicators + Off-White "View more ↘" Pill */}
-                <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-                  <div className="flex items-center gap-2">
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 sm:mt-6 sm:gap-4">
+                  <div className="flex items-center gap-1.5 sm:gap-2">
                     {PROCESS_STEPS.map((step, idx) => (
                       <button
                         key={step.id}
                         type="button"
                         onClick={() => handleStepSelect(idx)}
-                        className={`px-2 py-1 font-mono text-xs transition-colors ${
+                        className={`px-1.5 py-1 font-mono text-xs transition-colors sm:px-2 ${
                           idx === activeIndex
                             ? "font-semibold text-[#C69749]"
                             : "text-[#F5F5F0]/45 hover:text-[#F5F5F0]/85"
@@ -220,7 +220,7 @@ export default function ProcessSection() {
                     type="button"
                     onClick={() => setExpandedDetail((prev) => !prev)}
                     aria-expanded={expandedDetail}
-                    className="group inline-flex items-center gap-2 rounded-full bg-[#ECECE6] px-6 py-2.5 text-sm font-medium text-[#18160D] transition-all duration-300 hover:-translate-y-0.5 hover:bg-white active:translate-y-0"
+                    className="group inline-flex items-center gap-2 rounded-full bg-[#ECECE6] px-5 py-2 text-xs font-medium text-[#18160D] transition-all duration-300 hover:-translate-y-0.5 hover:bg-white active:translate-y-0 sm:px-6 sm:py-2.5 sm:text-sm"
                   >
                     <span>{expandedDetail ? "Show less" : "View more"}</span>
                     <span
@@ -238,8 +238,8 @@ export default function ProcessSection() {
               </div>
             </div>
 
-            {/* Right Column: Smooth Crossfading Portrait Image Frame */}
-            <div className="relative aspect-[4/4.4] w-full overflow-hidden bg-[#191810]">
+            {/* Right / Bottom Column: Smooth Crossfading Image Frame */}
+            <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#191810] sm:aspect-[4/3] lg:aspect-[4/4.4]">
               {PROCESS_STEPS.map((step, idx) => {
                 const isCurrent = idx === activeIndex;
                 return (
